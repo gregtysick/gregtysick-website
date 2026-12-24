@@ -24,7 +24,45 @@ Only files under `site/` are deployable.
 
 `https://greg.tysick.com` remains a separate compact profile/business-card site. It is not the deployment target of this repository branch.
 
-## Staging deploy flow
+## Automated staging deployment (2026-12-24)
+
+`scripts/staging-deploy.sh` runs from cPanel cron every 5 minutes:
+
+1. `git ls-remote` reads the current `refs/heads/staging` SHA from GitHub (public, unauthenticated).
+2. If the state file (`/home/beautifulgrowth/deploy-tools/state/gregtysick-website-staging.last-sha`)
+   already matches, it exits quietly after refreshing `_deploy-status.json`.
+3. Otherwise it refreshes a dedicated single-branch clone `/home/beautifulgrowth/deploy-tools/gregtysick-website`,
+   `reset --hard` to the remote SHA (guarded: local HEAD must equal the remote SHA),
+   snapshots the previously deployed `site` tree to
+   `state/gregtysick-website-staging-site-backup-previous.tgz` (one generation deep),
+   then copies `site/*` into the staging docroot and applies the `deploy/env/staging/robots.txt`
+   overlay. It never deletes files inside the docroot (the legacy `cartographers-desk/`,
+   `content/`, `src/`, `cgi-bin/` and `.well-known/` directories stay untouched) and never
+   writes outside the staging docroot.
+
+### Verification and failure visibility
+
+- `https://staging.gregtysick.com/_deploy-status.json` — `result`, `commit`, `detail`, `checked_at`.
+- `/home/beautifulgrowth/deploy-tools/state/staging-deploy.log` — every run, change detection,
+  failures with reasons, deployed SHAs.
+- A failed run writes `result:"fail"` to the status file without touching site files.
+
+### History/lesson (2026-12-23 deploy)
+
+The 2026-12-23 manual deploy used MCP `fs_read` → text transform → `fs_write` roundtrips, which
+corrupted UTF-8 punctuation (`—`, `·`, `’`, `─`) on `about/`, `experience/`, `writing/` and the
+Journey page (latin-1/UTF-8 roundtrip). Fixed on 2026-12-24 by restoring clean content from Git
+and deploying through the automated pipeline. Never edit hosted site content via text
+roundtrips; change the repository instead.
+
+### Manual fallback
+
+`staging/.cpanel.yml` still supports a cPanel Git checkout deploy (branch must be `staging`,
+target `/home/beautifulgrowth/staging.gregtysick.com/`). The historical cPanel checkout at
+`~/gregtysick-website` had gone stale (2026-11-09) despite API success — always verify served
+bytes instead of trusting a success response.
+
+## Staging deploy flow (manual fallback)
 
 1. In cPanel Git Version Control, use a separate checkout of `gregtysick/gregtysick-website` for staging.
 2. Verify that checkout is on `staging`.

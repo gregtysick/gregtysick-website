@@ -14,7 +14,8 @@ The project is one integrated website, not separate animated and static sites.
 
 `staging` is the active development branch.
 
-- `/` — animated Journey homepage (`From Ledgers to Agents`)
+- `/` — static homepage (`Greg Tysick | Systems, Operations & AI`, interim owner-approved layout from 2026-12-23)
+- `/journey/` — animated Journey (`From Ledgers to Agents`), linked from the homepage and navigation
 - `/experience/` — conventional/static professional experience layer
 - `/projects/` — conventional/static projects layer
 - `/writing/` — conventional/static writing layer
@@ -33,23 +34,36 @@ Core rule:
 
 Only `site/` is deployed.
 
-- `site/index.html` — Journey engine/homepage and persistent navigation
+- `site/index.html` — static homepage and persistent navigation
+- `site/journey/index.html` — animated Journey page (`From Ledgers to Agents`)
 - `site/map.config.js` — Greg-specific six-chapter Journey configuration
 - `site/assets/` — public Journey/static-site assets
 - `site/experience/`, `site/projects/`, `site/writing/`, `site/about/` — conventional pages
 - `site/styles/` — shared conventional-page styling
 
-## Staging deployment
+## Staging deployment (automated)
 
-The `staging` branch `.cpanel.yml` deploys `site/*` to:
+Pushing `staging` deploys automatically:
 
-`/home/beautifulgrowth/staging.gregtysick.com/`
+1. Commit and push to `staging` on `github.com/gregtysick/gregtysick-website`.
+2. A cPanel cron on the hosting account runs every 5 minutes: `scripts/staging-deploy.sh`
+   fetches `refs/heads/staging` and copies `site/*` to `/home/beautifulgrowth/staging.gregtysick.com/`
+   (plus the staging `deploy/env/staging/robots.txt` overlay). No credentials; no force-push needed.
+3. Verify the result at `https://staging.gregtysick.com/_deploy-status.json` — it reports the
+   deployed commit, result and check time. Detailed history: server log
+   `/home/beautifulgrowth/deploy-tools/state/staging-deploy.log`.
 
-The cPanel staging checkout must be the Greg-owned repository and checked out to `staging` before deploying HEAD.
+The script is branch/destination-bound: only branch `staging` ever writes to the staging
+docroot; production `main` and `/home/beautifulgrowth/gregtysick.com/` are outside its boundary.
+Rollback: redeploy the previous commit from Git, or restore
+`deploy-tools/state/gregtysick-website-staging-site-backup-previous.tgz` over the docroot.
 
-Production `main` and `/home/beautifulgrowth/gregtysick.com/` are outside the staging deployment boundary.
+`staging/.cpanel.yml` remains as a manual fallback (copies `site/*` to the staging docroot
+from a verified branch-`staging` cPanel checkout). If `scripts/staging-deploy.sh` changes
+in the repo, re-provision the server copy at `/home/beautifulgrowth/deploy-tools/run-staging-deploy.sh`
+to keep them byte-identical.
 
-See `docs/staging-setup.md` for the staging procedure.
+See `docs/deployment.md` for full notes, including the 2026-12-24 UTF-8 corruption lesson.
 
 ## Current execution priority
 

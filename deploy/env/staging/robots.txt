@@ -1,0 +1,3 @@
+# staging.gregtysick.com — review environment; do not crawl or index.
+User-agent: *
+Disallow: /
