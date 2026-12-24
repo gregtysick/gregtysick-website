@@ -51,7 +51,7 @@ Pushing `staging` deploys automatically:
    (plus the staging `deploy/env/staging/robots.txt` overlay). No credentials; no force-push needed.
 3. Verify the result at `https://staging.gregtysick.com/_deploy-status.json` — it reports the
    deployed commit, result and check time. Detailed history: server log
-   `/home/beautifulgrowth/deploy-tools/state/staging-deploy.log`.
+   `/home/beautifulgrowth/deploy-tools/state/gregtysick-website-staging.log`.
 
 The script is branch/destination-bound: only branch `staging` ever writes to the staging
 docroot; production `main` and `/home/beautifulgrowth/gregtysick.com/` are outside its boundary.

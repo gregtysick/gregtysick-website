@@ -43,7 +43,7 @@ Only files under `site/` are deployable.
 ### Verification and failure visibility
 
 - `https://staging.gregtysick.com/_deploy-status.json` — `result`, `commit`, `detail`, `checked_at`.
-- `/home/beautifulgrowth/deploy-tools/state/staging-deploy.log` — every run, change detection,
+- `/home/beautifulgrowth/deploy-tools/state/gregtysick-website-staging.log` — every run, change detection,
   failures with reasons, deployed SHAs.
 - A failed run writes `result:"fail"` to the status file without touching site files.
 
