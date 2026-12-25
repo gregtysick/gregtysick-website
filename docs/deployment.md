@@ -40,6 +40,18 @@ Only files under `site/` are deployable.
    `content/`, `src/`, `cgi-bin/` and `.well-known/` directories stay untouched) and never
    writes outside the staging docroot.
 
+### Staging protections (no per-page robots metas anywhere)
+
+Shared pages carry **no** robots meta. Staging is kept out of search engines by two
+deploy-time overlays only (both installed/updated by `scripts/staging-deploy.sh`):
+
+- `staging.gregtysick.com/robots.txt` — `Disallow: /` (from `deploy/env/staging/robots.txt`)
+- `staging.gregtysick.com/.htaccess` — `X-Robots-Tag: noindex, nofollow` header (from `deploy/env/staging/.htaccess`)
+
+Production therefore ships with **no** robots meta, **no** robots.txt and **no**
+X-Robots-Tag header — indexable by default. The only remaining branch difference in the
+repository is `.cpanel.yml` (per-environment deploy destination).
+
 ### Verification and failure visibility
 
 - `https://staging.gregtysick.com/_deploy-status.json` — `result`, `commit`, `detail`, `checked_at`.
