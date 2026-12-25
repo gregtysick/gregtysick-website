@@ -107,7 +107,7 @@ HEAD_SHA="$("${GIT_BIN}" -C "${WORK}" rev-parse HEAD 2>>"${LOG_FILE}")" || fail 
 # --- snapshot previous deployed tree (kept one generation deep) --------
 tar -czf "${SNAP_NEW}" -C "${DEST}" \
     --exclude='cartographers-desk' --exclude='.well-known' --exclude='cgi-bin' \
-    --exclude='_deploy-status.json' --exclude='robots.txt' . 2>>"${LOG_FILE}" \
+    --exclude='_deploy-status.json' --exclude='robots.txt' --exclude='.htaccess' . 2>>"${LOG_FILE}" \
   && mv -f "${SNAP_NEW}" "${SNAP_PREV}" && say "previous site snapshot saved" \
   || say "warn: previous-site snapshot skipped (non-fatal)"
 
@@ -117,6 +117,10 @@ if [ -f "${ROBOTS_SRC}" ]; then
   cp "${ROBOTS_SRC}" "${DEST}/robots.txt" 2>>"${LOG_FILE}" || fail "robots.txt overlay failed"
 else
   say "warn: no robots.txt overlay for this environment"
+fi
+HTACCESS_SRC="${WORK}/deploy/env/${BRANCH}/.htaccess"
+if [ -f "${HTACCESS_SRC}" ]; then
+  cp "${HTACCESS_SRC}" "${DEST}/.htaccess" 2>>"${LOG_FILE}" || fail "X-Robots-Tag htaccess overlay failed"
 fi
 
 echo "${HEAD_SHA}" > "${STATE_FILE}"
