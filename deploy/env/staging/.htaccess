@@ -1,0 +1,5 @@
+# staging.gregtysick.com review environment: do not index.
+# Deployed by scripts/staging-deploy.sh from deploy/env/staging/.htaccess (not part of shared site/).
+<IfModule mod_headers.c>
+  Header set X-Robots-Tag "noindex, nofollow"
+</IfModule>

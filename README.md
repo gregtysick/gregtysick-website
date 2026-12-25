@@ -6,22 +6,23 @@ Canonical repository for Greg Tysick's personal website.
 
 The project is one integrated website, not separate animated and static sites.
 
-- **Production:** `https://gregtysick.com` — branch `main`, integrated Journey and professional pages.
+- **Production:** `https://gregtysick.com` — branch `main`; do not modify/deploy without explicit production approval.
 - **Staging/review:** `https://staging.gregtysick.com` — branch `staging`.
-- **Compact profile site:** `https://greg.tysick.com` — separate business-card repository `gregtysick/greg.tysick-website`.
+- **Compact profile site:** `https://greg.tysick.com` — separate existing site and not replaced by staging work in this branch.
 
-## Site structure
+## Staging site structure
 
-`main` serves production; `staging` is the review and development branch.
+`staging` is the active development branch.
 
-- `/` — animated Journey homepage (`From Ledgers to Agents`)
+- `/` — static homepage (`Greg Tysick | Systems, Operations & AI`, interim owner-approved layout from 2026-12-23)
+- `/journey/` — animated Journey (`From Ledgers to Agents`), linked from the homepage and navigation
 - `/experience/` — conventional/static professional experience layer
 - `/projects/` — conventional/static projects layer
 - `/writing/` — conventional/static writing layer
 - `/about/` — conventional/static about layer
 - LinkedIn — external professional profile
 - GitHub — external project/profile evidence
-- `/contact/` — dedicated static contact page and direct email action
+- Contact — direct contact action (a dedicated static contact page may be added during cleanup)
 
 The persistent navigation is intentionally visible above the Journey so visitors can leave the animation immediately and reach factual professional information.
 
@@ -33,19 +34,44 @@ Core rule:
 
 Only `site/` is deployed.
 
-- `site/index.html` — Journey engine/homepage and persistent navigation
+- `site/index.html` — static homepage and persistent navigation
+- `site/journey/index.html` — animated Journey page (`From Ledgers to Agents`)
 - `site/map.config.js` — Greg-specific six-chapter Journey configuration
 - `site/assets/` — public Journey/static-site assets
 - `site/experience/`, `site/projects/`, `site/writing/`, `site/about/` — conventional pages
 - `site/styles/` — shared conventional-page styling
 
-## Deployment
+## Staging deployment (automated)
 
-`main/.cpanel.yml` targets `/home/beautifulgrowth/gregtysick.com/`; `staging/.cpanel.yml` targets `/home/beautifulgrowth/staging.gregtysick.com/`. Publish only the intended branch to its matching domain. The registered cPanel staging Git checkout was stale on 2026-11-09 despite a success response. Verify the checkout SHA before any Git-based deployment; use a fresh checkout and cPanel File Manager upload when it does not advance. See `docs/deployment.md` and `docs/staging-setup.md`.
+Pushing `staging` deploys automatically:
 
-## Follow-on work
+1. Commit and push to `staging` on `github.com/gregtysick/gregtysick-website`.
+2. A cPanel cron on the hosting account runs every 5 minutes: `scripts/staging-deploy.sh`
+   fetches `refs/heads/staging` and copies `site/*` to `/home/beautifulgrowth/staging.gregtysick.com/`
+   (plus the staging `deploy/env/staging/robots.txt` overlay). No credentials; no force-push needed.
+3. Verify the result at `https://staging.gregtysick.com/_deploy-status.json` — it reports the
+   deployed commit, result and check time. Detailed history: server log
+   `/home/beautifulgrowth/deploy-tools/state/gregtysick-website-staging.log`.
 
-Continue visual polish, content refinement, accessibility checks, and verified staging previews in the `staging` branch before any future production release.
+The script is branch/destination-bound: only branch `staging` ever writes to the staging
+docroot; production `main` and `/home/beautifulgrowth/gregtysick.com/` are outside its boundary.
+Rollback: redeploy the previous commit from Git, or restore
+`deploy-tools/state/gregtysick-website-staging-site-backup-previous.tgz` over the docroot.
+
+`staging/.cpanel.yml` remains as a manual fallback (copies `site/*` to the staging docroot
+from a verified branch-`staging` cPanel checkout). If `scripts/staging-deploy.sh` changes
+in the repo, re-provision the server copy at `/home/beautifulgrowth/deploy-tools/run-staging-deploy.sh`
+to keep them byte-identical.
+
+See `docs/deployment.md` for full notes, including the 2026-12-24 UTF-8 corruption lesson.
+
+## Current execution priority
+
+1. Keep the complete rough integrated structure working on staging.
+2. Replace remaining placeholder traveler/demo assets with the approved Practical Engineer Beaver assets.
+3. Develop/tune Greg-specific scenery, movement, scale, grounding, pacing and mobile composition.
+4. Preserve the conventional pages and navigation while visual work proceeds.
+5. Refine content after the visual experience is convincing.
 
 ## Repository cleanup boundary
 
